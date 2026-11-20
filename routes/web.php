@@ -46,6 +46,7 @@ Route::middleware(['auth:user', 'declaration.agreed'])->group(function () {
     Route::match(['get', 'post'], '/payment/razorpay-return', [PaymentController::class, 'razorpayReturn'])
     ->name('payment.razorpay.return');
     Route::post('/apply/submit',            [ScholarApplicationController::class, 'submit'])->name('scholar.submit');
+    Route::get('/apply/download',           [ScholarApplicationController::class, 'downloadPdf'])->name('scholar.download');
     Route::get('/apply/thankyou',           [ScholarApplicationController::class, 'thankyou'])->name('scholar.thankyou');
      Route::post('/payment/verify',          [PaymentController::class, 'verifyCheckout'])->name('payment.verify');
     Route::get('/payment/status',           [PaymentController::class, 'status'])->name('payment.status');

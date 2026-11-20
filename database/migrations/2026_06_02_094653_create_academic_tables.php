@@ -20,7 +20,7 @@ return new class extends Migration
 
         Schema::create('disciplines', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('school_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('school_id')->constrained()->noActionOnDelete();
             $table->string('name');
             $table->boolean('status')->default(1);
 
@@ -29,7 +29,7 @@ return new class extends Migration
 
         Schema::create('specializations', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('discipline_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('discipline_id')->constrained()->noActionOnDelete();
             $table->string('name');
             $table->boolean('status')->default(1);
 

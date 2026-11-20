@@ -17,12 +17,27 @@
                 <span class="thankyou__ref">Application Ref: {{ session('ref') }}</span>
             @endif
 
+            @php($userEmail = auth('user')->user()?->email)
+
             <p class="thankyou__msg">
-                Your Ph.D. application has been submitted successfully. A confirmation will be sent to your
-                registered e-mail. Our admissions team will review your application and get in touch with you.
+                Your Ph.D. application has been submitted successfully. A confirmation e-mail will be sent to
+                @if ($userEmail)
+                    <strong class="thankyou__email">{{ $userEmail }}</strong>.
+                @else
+                    your registered e-mail address.
+                @endif
+                Our admissions team will review your application and contact you.
+            </p>
+
+            <p class="thankyou__note">
+                Didn't receive the e-mail? Please check your <strong>Spam</strong> or <strong>Junk</strong> folder.
             </p>
 
             <div class="thankyou__actions">
+                <a href="{{ session('ref') ? route('scholar.download', ['ref' => session('ref')]) : route('scholar.download', ['type' => 'submitted']) }}"
+                   class="btn btn-print" download>
+                    ⬇ Download Application
+                </a>
                 <a href="https://rathinamglobal.edu.in/" class="btn btn-primary">Back to Home</a>
                 <a href="{{ route('scholar.create') }}" class="btn btn-ghost">Submit another application</a>
             </div>

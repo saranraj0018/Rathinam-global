@@ -247,6 +247,17 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
     }
 
     /**
+     * Get the plural form of an English word with the count prepended.
+     *
+     * @param  int|array|\Countable  $count
+     * @return static
+     */
+    public function counted($count)
+    {
+        return new static(Str::counted($this->value, $count));
+    }
+
+    /**
      * Replace consecutive instances of a given character with a single character.
      *
      * @param  array<string>|string  $characters
@@ -441,6 +452,26 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
     public function isNotEmpty()
     {
         return ! $this->isEmpty();
+    }
+
+    /**
+     * Determine if the given string is blank.
+     *
+     * @return bool
+     */
+    public function isBlank()
+    {
+        return blank($this->value);
+    }
+
+    /**
+     * Determine if the given string is not blank.
+     *
+     * @return bool
+     */
+    public function isNotBlank()
+    {
+        return ! $this->isBlank();
     }
 
     /**
@@ -1157,7 +1188,7 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
     /**
      * Execute the given callback if the string contains all array values.
      *
-     * @param  iterable<string>  $needles
+     * @param  array<string>  $needles
      * @param  callable  $callback
      * @param  callable|null  $default
      * @return static

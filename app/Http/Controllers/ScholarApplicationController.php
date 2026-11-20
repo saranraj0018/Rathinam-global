@@ -354,6 +354,38 @@ class ScholarApplicationController extends Controller
         ]);
     }
 
+    /**
+     * GET /apply/download — the logged-in applicant downloads their own
+     * application as a PDF file (same layout as the admin PDF, no print dialog).
+     */
+    public function downloadPdf(Request $request)
+    {
+        $user = Auth::guard('user')->user();
+        abort_unless($user, 401);
+
+        if ($request->filled('ref')) {
+            // Thank-you page: a specific application, always scoped to this user.
+            $app = Application::where('user_id', $user->id)
+                ->where('application_no', $request->query('ref'))
+                ->first();
+        } elseif ($request->query('type') === 'submitted') {
+            // Thank-you page without ref (e.g. after refresh): latest submitted one.
+            $app = Application::where('user_id', $user->id)
+                ->where('status', '!=', 'draft')
+                ->latest('id')
+                ->first();
+        } else {
+            // Preview step: the current draft, else the latest application.
+            $app = $this->currentDraft()
+                ?? Application::where('user_id', $user->id)->latest('id')->first();
+        }
+        abort_unless($app, 404, 'No application found.');
+
+        $pdf = \App\Support\ApplicationPdf::make($app);
+
+        return $pdf->download(($app->application_no ?: 'application') . '_application.pdf');
+    }
+
     /* ───────────────────────── helpers ───────────────────────── */
 
     private function currentDraft(bool $orCreate = false): ?Application

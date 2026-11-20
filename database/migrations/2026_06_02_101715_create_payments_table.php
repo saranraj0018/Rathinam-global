@@ -15,8 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('payment_id')->unique();
             $table->string('transaction_id')->nullable()->index();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('application_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained()->noActionOnDelete();
+            $table->foreignId('application_id')->constrained()->noActionOnDelete();
             $table->decimal('amount', 10, 2);
             $table->enum('status', ['pending', 'success', 'failed', 'cancelled'])->default('pending')->index();
             $table->string('type')->default('exam');

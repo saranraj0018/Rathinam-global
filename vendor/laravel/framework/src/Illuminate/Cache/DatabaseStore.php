@@ -31,7 +31,7 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
     /**
      * The database connection instance that should be used to manage locks.
      *
-     * @var \Illuminate\Database\ConnectionInterface
+     * @var \Illuminate\Database\ConnectionInterface|null
      */
     protected $lockConnection;
 
@@ -411,7 +411,7 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
     {
         $this->table()->whereIn('key', (new Collection($keys))->flatMap(fn ($key) => [
             $this->prefix.$key,
-            "{$this->prefix}illuminate:cache:flexible:created:{$key}",
+            $this->prefix.Repository::FLEXIBLE_CREATED_KEY_PREFIX.$key,
         ])->all())->delete();
 
         return true;
@@ -429,10 +429,10 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
         $this->table()
             ->whereIn('key', (new Collection($keys))->flatMap(fn ($key) => $prefixed ? [
                 $key,
-                $this->prefix.'illuminate:cache:flexible:created:'.Str::chopStart($key, $this->prefix),
+                $this->prefix.Repository::FLEXIBLE_CREATED_KEY_PREFIX.Str::chopStart($key, $this->prefix),
             ] : [
                 "{$this->prefix}{$key}",
-                "{$this->prefix}illuminate:cache:flexible:created:{$key}",
+                $this->prefix.Repository::FLEXIBLE_CREATED_KEY_PREFIX.$key,
             ])->all())
             ->where('expiration', '<=', $this->getTime())
             ->delete();
@@ -516,7 +516,7 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
     /**
      * Get the connection used to manage locks.
      *
-     * @return \Illuminate\Database\ConnectionInterface
+     * @return \Illuminate\Database\ConnectionInterface|null
      */
     public function getLockConnection()
     {

@@ -7,11 +7,33 @@ use InvalidArgumentException;
 class Deserializer
 {
     /**
+     * The maximum number of schema fragments that may be expanded.
+     */
+    protected const MAX_NODES = JsonSchema::MAX_NODES;
+
+    /**
+     * The maximum depth of chained local "$ref" resolution.
+     */
+    protected const MAX_REF_DEPTH = 64;
+
+    /**
      * The root schema being deserialized (used to resolve local $refs).
      *
      * @var array<string, mixed>
      */
     protected array $root;
+
+    /**
+     * The number of schema fragments expanded so far.
+     */
+    protected int $nodes = 0;
+
+    /**
+     * The cache of resolved local "$ref" targets, keyed by reference.
+     *
+     * @var array<string, array<string, mixed>>
+     */
+    protected array $refCache = [];
 
     /**
      * Create a new deserializer instance.
@@ -45,25 +67,90 @@ class Deserializer
      */
     protected function build(array $schema, array $refs = []): Types\Type
     {
+        if (++$this->nodes > static::MAX_NODES) {
+            throw new InvalidArgumentException(
+                'The JSON Schema is too large to deserialize; it expands beyond ['.static::MAX_NODES.'] fragments.'
+            );
+        }
+
         [$schema, $refs] = $this->resolveRef($schema, $refs);
+
+        if (($type = $this->buildAnyOfComposition($schema, $refs)) !== null) {
+            $this->applyCommon($type, $schema);
+
+            return $type;
+        }
 
         [$schema, $nullableFromUnion, $refs] = $this->normalizeUnions($schema, $refs);
 
         [$name, $nullableFromType] = $this->resolveType($schema);
 
-        $type = match ($name) {
-            'object' => $this->buildObject($schema, $refs),
-            'array' => $this->buildArray($schema, $refs),
-            'string' => $this->buildString($schema),
-            'integer' => $this->buildInteger($schema),
-            'number' => $this->buildNumber($schema),
-            'boolean' => new Types\BooleanType,
-            default => throw new InvalidArgumentException("Unsupported JSON Schema type [{$name}]."),
-        };
+        if (is_array($name)) {
+            $this->ensureUnionConstraintsAreSupported($schema);
+
+            $type = new Types\UnionType($name);
+        } else {
+            $type = match ($name) {
+                'object' => $this->buildObject($schema, $refs),
+                'array' => $this->buildArray($schema, $refs),
+                'string' => $this->buildString($schema),
+                'integer' => $this->buildInteger($schema),
+                'number' => $this->buildNumber($schema),
+                'boolean' => new Types\BooleanType,
+                default => throw new InvalidArgumentException("Unsupported JSON Schema type [{$name}]."),
+            };
+        }
 
         $this->applyCommon($type, $schema);
 
         if ($nullableFromUnion || $nullableFromType) {
+            $type->nullable();
+        }
+
+        return $type;
+    }
+
+    /**
+     * Build an anyOf composition unless it is the existing nullable single-schema form.
+     *
+     * @param  array<string, mixed>  $schema
+     * @param  array<int, string>  $refs
+     *
+     * @throws \InvalidArgumentException
+     */
+    protected function buildAnyOfComposition(array $schema, array $refs = []): ?Types\AnyOfType
+    {
+        if (! isset($schema['anyOf']) || ! is_array($schema['anyOf'])) {
+            return null;
+        }
+
+        $nullable = false;
+        $branches = [];
+
+        foreach ($schema['anyOf'] as $branch) {
+            if (! is_array($branch)) {
+                throw new InvalidArgumentException('Unable to represent the schema for an anyOf branch; boolean schemas are not supported.');
+            }
+
+            [$branch, $branchRefs] = $this->resolveRef($branch, $refs);
+
+            if ($this->isNullBranch($branch)) {
+                $nullable = true;
+            } else {
+                $branches[] = [$branch, $branchRefs];
+            }
+        }
+
+        if ($nullable && count($branches) === 1) {
+            return null;
+        }
+
+        $type = new Types\AnyOfType(array_map(
+            fn (array $branch) => $this->build($branch[0], $branch[1]),
+            $branches,
+        ));
+
+        if ($nullable) {
             $type->nullable();
         }
 
@@ -84,7 +171,7 @@ class Deserializer
 
         if (isset($schema['properties']) && is_array($schema['properties'])) {
             $required = is_array($schema['required'] ?? null)
-                ? array_map('strval', $schema['required'])
+                ? array_flip(array_map('strval', $schema['required']))
                 : [];
 
             foreach ($schema['properties'] as $key => $definition) {
@@ -96,7 +183,7 @@ class Deserializer
 
                 $property = $this->build($definition, $refs);
 
-                if (in_array((string) $key, $required, true)) {
+                if (isset($required[(string) $key])) {
                     $property->required();
                 }
 
@@ -262,7 +349,7 @@ class Deserializer
      * Resolve the base type name and whether the schema is nullable.
      *
      * @param  array<string, mixed>  $schema
-     * @return array{0: string, 1: bool}
+     * @return array{0: string|array<int, string>, 1: bool}
      *
      * @throws \InvalidArgumentException
      */
@@ -274,15 +361,13 @@ class Deserializer
         if (is_array($type)) {
             $nullable = in_array('null', $type, true);
 
-            $names = array_values(array_unique(array_filter(
+            $names = array_values(array_unique(array_map('strval', array_filter(
                 $type,
                 static fn ($value) => $value !== 'null',
-            )));
+            ))));
 
             if (count($names) > 1) {
-                throw new InvalidArgumentException(
-                    'Unable to represent a multi-type JSON Schema union ['.implode(', ', array_map('strval', $names)).'].'
-                );
+                return [$names, $nullable];
             }
 
             $type = $names[0] ?? null;
@@ -353,6 +438,31 @@ class Deserializer
         }
 
         return $resolved;
+    }
+
+    /**
+     * Ensure a multi-type union carries no type-specific constraint keywords.
+     *
+     * @param  array<string, mixed>  $schema
+     *
+     * @throws \InvalidArgumentException
+     */
+    protected function ensureUnionConstraintsAreSupported(array $schema): void
+    {
+        $keywords = [
+            'minLength', 'maxLength', 'pattern', 'format',
+            'minimum', 'maximum', 'multipleOf',
+            'items', 'minItems', 'maxItems', 'uniqueItems',
+            'properties', 'required', 'additionalProperties',
+        ];
+
+        $unsupported = array_values(array_intersect($keywords, array_keys($schema)));
+
+        if ($unsupported !== []) {
+            throw new InvalidArgumentException(
+                'Type-specific keywords ['.implode(', ', $unsupported).'] are not supported on a multi-type JSON Schema union.'
+            );
+        }
     }
 
     /**
@@ -446,6 +556,12 @@ class Deserializer
             throw new InvalidArgumentException("Circular JSON Schema \$ref [{$ref}] detected.");
         }
 
+        if (count($refs) >= static::MAX_REF_DEPTH) {
+            throw new InvalidArgumentException(
+                'The JSON Schema nests "$ref" beyond ['.static::MAX_REF_DEPTH.'] levels.'
+            );
+        }
+
         $refs[] = $ref;
 
         $resolved = $this->lookupRef($ref);
@@ -465,8 +581,12 @@ class Deserializer
      */
     protected function lookupRef(string $ref): array
     {
+        if (isset($this->refCache[$ref])) {
+            return $this->refCache[$ref];
+        }
+
         if ($ref === '#') {
-            return $this->root;
+            return $this->refCache[$ref] = $this->root;
         }
 
         if (! str_starts_with($ref, '#/')) {
@@ -489,7 +609,7 @@ class Deserializer
             throw new InvalidArgumentException("The JSON Schema \$ref [{$ref}] does not point to a schema.");
         }
 
-        return $target;
+        return $this->refCache[$ref] = $target;
     }
 
     /**

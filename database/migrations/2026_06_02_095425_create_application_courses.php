@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('application_courses', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('application_id')->constrained('applications')->cascadeOnDelete();
+            $table->foreignId('application_id')->constrained('applications')->noActionOnDelete();
             $table->string('course_name');
             $table->boolean('completed');
 
@@ -22,7 +22,7 @@ return new class extends Migration
 
         Schema::create('application_career_aspirations', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('application_id')->constrained('applications')->cascadeOnDelete();
+            $table->foreignId('application_id')->constrained('applications')->noActionOnDelete();
             $table->string('aspiration');
 
             $table->timestamps();
@@ -30,7 +30,7 @@ return new class extends Migration
 
         Schema::create('application_enclosures', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('application_id')->constrained('applications')->cascadeOnDelete();
+            $table->foreignId('application_id')->constrained('applications')->noActionOnDelete();
             $table->string('enclosure_key');
             $table->boolean('checked')->default(true);
 

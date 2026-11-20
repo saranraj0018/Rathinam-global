@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('application_projects', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('application_id')->constrained('applications')->cascadeOnDelete();
+            $table->foreignId('application_id')->constrained('applications')->noActionOnDelete();
             $table->string('title');
             $table->enum('status', [
                 'Completed',

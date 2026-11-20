@@ -3,7 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\Application;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Support\ApplicationPdf;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Foundation\Queue\Queueable;
@@ -37,22 +37,11 @@ class GenerateApplicationPdf implements ShouldQueue
 
         $images = $this->buildImages($application);
 
-        $logoSrc = null;
-        $logoPath = public_path('images/logo.png');
-        if (is_file($logoPath)) {
-            $logoSrc = 'data:image/png;base64,' . base64_encode(file_get_contents($logoPath));
-        }
+        // Same layout as the applicant download, plus the uploaded documents as pages.
+        $pdf = ApplicationPdf::make($application, $images)
+            ->setOption('isRemoteEnabled', true);
 
-        $pdf = Pdf::loadView('admin.applications.pdf', [
-            'app' => $application,
-            'images' => $images,
-            'logoSrc' => $logoSrc,
-        ])->setPaper('a4')->setOption('isRemoteEnabled', true);
-
-        Storage::disk('local')->put(
-            "generated/{$application->application_no}_application.pdf",
-            $pdf->output()
-        );
+        Storage::disk('local')->put(ApplicationPdf::storagePath($application), $pdf->output());
     }
 
     private function buildImages(Application $application): array

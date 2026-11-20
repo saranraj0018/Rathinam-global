@@ -125,21 +125,23 @@ class ApplicationController extends Controller
 
     public function downloadPdf(Application $application)
     {
-        $path = "generated/{$application->application_no}_application.pdf";
+        $path = \App\Support\ApplicationPdf::storagePath($application);
+        $disk = Storage::disk('local');
 
-        if (Storage::disk('local')->exists($path)) {
-            return Storage::disk('local')->download($path);
+        // Re-use the saved PDF only if it is newer than the last change to the application.
+        $fresh = $disk->exists($path)
+            && $disk->lastModified($path) >= optional($application->updated_at)->getTimestamp();
+
+        if (! $fresh) {
+            // Build it right now instead of waiting for a queue worker
+            // (no `php artisan queue:work` runs on the cPanel server).
+            @set_time_limit(300);
+            GenerateApplicationPdf::dispatchSync($application);
         }
 
-        // Avoid dispatching duplicates on every refresh
-        if (!cache()->has("pdf_dispatched_{$application->id}")) {
-            GenerateApplicationPdf::dispatch($application);
-            cache()->put("pdf_dispatched_{$application->id}", true, now()->addMinutes(10));
-        }
+        abort_unless($disk->exists($path), 500, 'Could not generate the application PDF.');
 
-        return response()->view('admin.applications.pdf-loading', [
-            'application' => $application,
-        ], 202);
+        return $disk->download($path, "{$application->application_no}_application.pdf");
     }
 
     public function downloadApplications(Request $request)

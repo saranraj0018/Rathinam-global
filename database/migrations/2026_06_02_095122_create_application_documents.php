@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('application_documents', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('application_id')->constrained('applications')->cascadeOnDelete();
+            $table->foreignId('application_id')->constrained('applications')->noActionOnDelete();
             $table->string('document_type');
             $table->string('file_name');
             $table->string('file_path');
@@ -25,7 +25,7 @@ return new class extends Migration
 
         Schema::create('application_services', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('application_id')->constrained('applications')->cascadeOnDelete();
+            $table->foreignId('application_id')->constrained('applications')->noActionOnDelete();
             $table->string('designation');
             $table->string('institution');
             $table->date('from_date')->nullable();

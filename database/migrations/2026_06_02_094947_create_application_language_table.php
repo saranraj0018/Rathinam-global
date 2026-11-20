@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('application_languages', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('application_id')->constrained('applications')->cascadeOnDelete();
+            $table->foreignId('application_id')->constrained('applications')->noActionOnDelete();
             $table->string('language');
             $table->boolean('can_read')->default(false);
             $table->boolean('can_write')->default(false);
@@ -24,7 +24,7 @@ return new class extends Migration
 
         Schema::create('application_educations', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('application_id')->constrained('applications')->cascadeOnDelete();
+            $table->foreignId('application_id')->constrained('applications')->noActionOnDelete();
             $table->string('education_level');
             $table->string('subjects')->nullable();
             $table->string('institution')->nullable();

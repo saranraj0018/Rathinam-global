@@ -14,7 +14,7 @@ return new class extends Migration
     {
         Schema::create('applications', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('user_id')->constrained('users')->noActionOnDelete();
             $table->string('current_step')->default('programme');
             $table->string('payment_status')->default('unpaid');
             $table->json('completed_steps')->nullable();

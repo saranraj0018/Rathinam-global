@@ -303,6 +303,11 @@ body { margin: 0; }
 /* ─── Preview document ───────────────────────────────────────────── */
 .preview-toolbar { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
 .preview-toolbar__note { font-size: .8rem; color: var(--txt-soft); }
+.pay-cta { margin-top: 20px; }
+.pay-cta__info { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.pay-cta__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.btn-print { display: inline-flex; align-items: center; text-decoration: none; background: #fff; color: #047857; font-weight: 700; border: 2px solid #34d399; box-shadow: 0 4px 16px rgba(52,211,153,.25); }
+.btn-print:hover { background: #ecfdf5; transform: translateY(-1px); }
 .preview-doc { border: 1px solid var(--line); border-radius: 14px; padding: clamp(16px, 3vw, 32px); background: #fff; }
 .preview-doc__letterhead { display: none; align-items: center; gap: 14px; border-bottom: 2px solid var(--rgu-ink); padding-bottom: 12px; margin-bottom: 18px; }
 .preview-doc__logo { height: 46px; }
@@ -382,6 +387,8 @@ body { margin: 0; }
 .thankyou__title { font-family: 'Sora', sans-serif; font-weight: 800; font-size: clamp(1.6rem, 4vw, 2.3rem); color: #0f172a; margin: 22px 0 8px; }
 .thankyou__msg { color: var(--txt-soft); font-size: .96rem; line-height: 1.7; margin: 0 0 10px; }
 .thankyou__ref { display: inline-block; margin: 10px 0 22px; padding: 7px 16px; border-radius: 999px; background: rgba(52,211,153,.12); color: #065f46; font-weight: 700; font-size: .85rem; letter-spacing: .03em; }
+.thankyou__email { color: #0f172a; word-break: break-all; }
+.thankyou__note { margin: 0 0 18px; padding: 10px 14px; border-radius: 10px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; font-size: .85rem; }
 .thankyou__actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
 
 /* Animated success tick */
@@ -539,16 +546,29 @@ html, body { overflow-x: hidden; }
    PRINT  →  the preview becomes a clean A4 document (Save as PDF)
    ════════════════════════════════════════════════════════════════ */
 @media print {
-    @page { size: A4; margin: 14mm; }
-    body { background: #fff !important; color: #000; }
-    #navbar, .form-hero, .stepper, .stepper-mobile, .wizard-nav,
-    .preview-toolbar, .wizard-foot-note, footer, .alert-success { display: none !important; }
-    .wizard-card { box-shadow: none; border: 0; padding: 0; border-radius: 0; }
-    main { margin: 0 !important; }
+    @page { size: A4; margin: 10mm 12mm; }
+    html, body { background: #fff !important; color: #000; margin: 0 !important; padding: 0 !important; }
+    /* Hide everything that is not the application itself */
+    #navbar, nav, header, .form-hero, .stepper, .stepper-mobile, .wizard-nav,
+    .preview-toolbar, .pay-cta, .f-error, .step-head, .wizard-foot-note, footer,
+    .alert-success, #ackModal, #toast-container { display: none !important; }
+    main, main > div, .wizard-card, form { margin: 0 !important; padding: 0 !important; max-width: none !important;
+        box-shadow: none !important; border: 0 !important; border-radius: 0 !important; background: #fff !important; }
+    .wizard-step { animation: none !important; }
     .wizard-step[hidden] { display: none !important; }
     .wizard-step[data-step-id="preview"] { display: block !important; }
-    .preview-doc { border: 0; padding: 0; }
-    .preview-doc__letterhead { display: flex !important; }
-    .pv-section { break-inside: avoid; }
-    .pv-table { break-inside: auto; }
+    .preview-doc { border: 0; padding: 0; border-radius: 0; }
+    .preview-doc__letterhead { display: flex !important; margin-bottom: 12px; padding-bottom: 8px; }
+    /* Compact, 2-column layout (A4 width otherwise triggers the mobile 1-column rule) */
+    .pv-section { margin: 0 0 12px; break-inside: auto; }
+    .pv-section__title { margin: 0 0 6px; break-after: avoid; page-break-after: avoid; }
+    .pv-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 4px 20px; }
+    .pv-item { font-size: 10pt; padding-bottom: 3px; break-inside: avoid; }
+    .pv-item__label { font-size: 7.5pt; margin-bottom: 0; }
+    .pv-table { min-width: 0 !important; font-size: 9pt; break-inside: auto; }
+    .pv-table th, .pv-table td { padding: 4px 6px; }
+    .pv-table tr { break-inside: avoid; }
+    .pv-scroll { overflow: visible !important; }
+    .pv-photo { width: 90px; height: 110px; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

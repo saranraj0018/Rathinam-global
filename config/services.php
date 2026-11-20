@@ -42,7 +42,7 @@ return [
         // 'checkout' = Razorpay Order + Checkout popup, verified by order_id/payment_id/signature
         // 'page'     = static Payment Page   'link' = per-application Payment Link
         'checkout_mode'    => env('RAZORPAY_CHECKOUT_MODE', 'link'),
-        'application_fee'  => (float) env('RAZORPAY_APPLICATION_FEE', 1),
+        'application_fee'  => (float) env('RAZORPAY_APPLICATION_FEE', 2000),
     ],
 
 ];
