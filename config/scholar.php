@@ -122,7 +122,6 @@ return [
                 ],
             ],
         ],
-        /* Engineering & Technology school (incl. Cyber Security) is hidden for now. To show it again, delete this line and the closing comment line below.
         [
             'name' => 'Engineering & Technology',
             'disciplines' => [
@@ -143,6 +142,7 @@ return [
                         'Information Technology',
                     ],
                 ],
+                /* Cyber Security discipline (Engineering & Technology) is hidden for now. To show it again, delete this line and the closing comment line below.
                 [
                     'name' => 'Cyber Security',
                     'specializations' => [
@@ -173,9 +173,9 @@ return [
                         'Wireless Security',
                     ],
                 ],
+                */
             ],
         ],
-        */
         [
             'name' => 'Business & Commerce',
             'disciplines' => [
