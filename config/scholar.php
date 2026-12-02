@@ -122,6 +122,7 @@ return [
                 ],
             ],
         ],
+        /* Engineering & Technology school (incl. Cyber Security) is hidden for now. To show it again, delete this line and the closing comment line below.
         [
             'name' => 'Engineering & Technology',
             'disciplines' => [
@@ -174,6 +175,7 @@ return [
                 ],
             ],
         ],
+        */
         [
             'name' => 'Business & Commerce',
             'disciplines' => [
@@ -232,6 +234,7 @@ return [
                 ],
             ],
         ],
+        /* Fashion Design, Media & Performing Arts school is hidden for now. To show it again, delete this line and the closing comment line below.
         [
             'name' => 'Fashion Design, Media & Performing Arts',
             'disciplines' => [
@@ -280,6 +283,7 @@ return [
                 ],
             ],
         ],
+        */
         [
             'name' => 'Liberal Arts and Science',
             'disciplines' => [
@@ -328,6 +332,7 @@ return [
                         'Electro-Chemical Applications',
                     ],
                 ],
+                /* Psychology discipline (Liberal Arts and Science) is hidden for now. To show it again, delete this line and the closing comment line below.
                 [
                     'name' => 'Psychology',
                     'specializations' => [
@@ -353,6 +358,7 @@ return [
                         'Military / Aviation',
                     ],
                 ],
+                */
                 [
                     'name' => 'Microbiology',
                     'specializations' => [
@@ -407,7 +413,7 @@ return [
                     ],
                 ],
                 ['name' => 'Agritech', 'specializations' => []],
-                ['name' => 'Nanoscience & Technology', 'specializations' => []],
+                // ['name' => 'Nanoscience & Technology', 'specializations' => []],   // hidden for now — remove the leading // to show it again
             ],
         ],
         [
@@ -422,6 +428,38 @@ return [
                 ['name' => 'Physical Education', 'specializations' => []],
             ],
         ],
+        /* Psychology and Behavioural Sciences school (9th) is hidden for now. To show it again, delete this line and the closing comment line below.
+        [
+            'name' => 'Psychology and Behavioural Sciences',
+            'disciplines' => [
+                [
+                    'name' => 'Psychology',
+                    'specializations' => [
+                        'Clinical and Health',
+                        'Counselling',
+                        'Behavioural',
+                        'Organizational',
+                        'Educational',
+                        'Developmental',
+                        'Forensic',
+                        'Applied',
+                        'Sports',
+                        'Psychosocial Studies',
+                        'Cross-Cultural',
+                        'Cognitive and Behavioural Neuroscience',
+                        'Yoga',
+                        'Law',
+                        'Positive Psychology',
+                        'Psycholinguistics',
+                        'Environmental',
+                        'Cyber / Digital',
+                        'Psychometrics',
+                        'Military / Aviation',
+                    ],
+                ],
+            ],
+        ],
+        */
     ],
 
 ];
