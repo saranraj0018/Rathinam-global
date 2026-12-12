@@ -117,6 +117,7 @@ $sortLink = function ($column, $label) {
                             <th>{!! $sortLink('application_no', 'Application No') !!}</th>
                             <th>{!! $sortLink('full_name', 'Applicant') !!}</th>
                             <th>Contact</th>
+                            <th>Discipline</th>
                             <th>Specialization</th>
                             <th>{!! $sortLink('programme_mode', 'Mode') !!}</th>
                             <th>Docs</th>
@@ -161,6 +162,7 @@ $sortLink = function ($column, $label) {
                                 </td>
                                 <td class="text-xs text-fmuted leading-[1.7]">{{ $a->email }}<br>{{ $a->mobile }}
                                 </td>
+                                <td>{{ $a->discipline ?: '—' }}</td>
                                 <td>{{ $a->specialization ?? '—' }}</td>
                                 <td>
                                     <span
@@ -199,7 +201,7 @@ $sortLink = function ($column, $label) {
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center py-14 text-fmuted">No applications match your
+                                <td colspan="9" class="text-center py-14 text-fmuted">No applications match your
                                     filters.
                                 </td>
                             </tr>

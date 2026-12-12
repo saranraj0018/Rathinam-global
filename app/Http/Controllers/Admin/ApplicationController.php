@@ -170,6 +170,8 @@ class ApplicationController extends Controller
             'community',
             'religion',
             'nationality',
+            'school',
+            'discipline',
             'specialization',
             'programme_mode',
             'engineering_stream',

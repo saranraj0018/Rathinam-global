@@ -428,7 +428,6 @@ return [
                 ['name' => 'Physical Education', 'specializations' => []],
             ],
         ],
-        /* Psychology and Behavioural Sciences school (9th) is hidden for now. To show it again, delete this line and the closing comment line below.
         [
             'name' => 'Psychology and Behavioural Sciences',
             'disciplines' => [
@@ -459,7 +458,6 @@ return [
                 ],
             ],
         ],
-        */
     ],
 
 ];
