@@ -41,6 +41,7 @@ class AuthController extends Controller
         ]);
     }
 
+    /* Admin signup hidden — remove this comment line and the closing one below to enable it again.
     public function registerUpdate(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -72,6 +73,7 @@ class AuthController extends Controller
             'redirect' => route('applications')
         ]);
     }
+    */
 
     public function logout(): \Illuminate\Http\RedirectResponse
     {

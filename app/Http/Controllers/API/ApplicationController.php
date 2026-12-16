@@ -23,7 +23,7 @@ class ApplicationController extends Controller
         ])
             ->where('payment_status', 'paid')
             ->where('status', 'submitted')
-            ->where('eligibility_qualified', 0)
+            // ->where('eligibility_qualified', 0)
             ->get()
             ->map(function ($application) {
                 return [

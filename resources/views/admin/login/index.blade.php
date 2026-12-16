@@ -62,7 +62,8 @@
                     </p>
                 </div>
 
-                <!-- Tabs -->
+                {{-- Signup hidden: Login/Signup tabs
+<!-- Tabs -->
                 <div class="mt-7">
                     <div class="relative rounded-[12px] p-1 flex"
                         style="background:rgba(201,163,90,0.08);border:1px solid rgba(201,163,90,0.14);">
@@ -82,6 +83,7 @@
                         </button>
                     </div>
                 </div>
+--}}
 
                 <!-- Forms -->
                 <div class="relative mt-6">
@@ -126,13 +128,16 @@
                             Login
                         </button>
 
-                        <p class="text-center text-[14px]" style="color:rgba(139,145,166,0.7);">
+                        {{-- Signup hidden
+<p class="text-center text-[14px]" style="color:rgba(139,145,166,0.7);">
                             Don't have an account?
                             <button type="button" id="bottomSignupBtn" class="font-semibold" style="color:#e6c98b;">Sign Up</button>
                         </p>
+--}}
                     </form>
 
-                    @php
+                    {{-- Signup hidden: signup form
+@php
                         $roles = \App\Models\Role::get();
                     @endphp
 
@@ -215,13 +220,15 @@
                             <button type="button" id="bottomLoginBtn" class="font-semibold" style="color:#e6c98b;">Login</button>
                         </p>
                     </form>
+--}}
                 </div>
             </div>
         </div>
     </section>
 
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
+        {{-- Signup hidden: tab switching
+document.addEventListener('DOMContentLoaded', () => {
             const loginTab = document.getElementById('loginTab');
             const signupTab = document.getElementById('signupTab');
             const tabIndicator = document.getElementById('tabIndicator');
@@ -283,6 +290,7 @@
                 showLogin();
             }
         });
+--}}
 
         $(document).on('submit', '#loginForm', function(e) {
             e.preventDefault();
@@ -317,7 +325,8 @@
             });
         });
 
-        $(document).on('submit', '#signupForm', function(e) {
+        {{-- Signup hidden: signup submit
+$(document).on('submit', '#signupForm', function(e) {
             e.preventDefault();
             let form = $(this);
             let btn = form.find('button[type="submit"]');
@@ -345,5 +354,6 @@
                 }
             });
         });
+--}}
     </script>
 @endsection

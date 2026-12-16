@@ -11,7 +11,8 @@ Route::prefix('admin')->group(function () {
         Route::view('/login', 'admin.login.index')->name('login');
         Route::controller(AuthController::class)->group(function () {
             Route::post('/authenticate', 'adminAuthenticate')->name('authenticate');
-            Route::post('/register/update', 'registerUpdate')->name('register.update');
+            // Admin signup hidden — remove the leading // to enable it again
+            // Route::post('/register/update', 'registerUpdate')->name('register.update');
         });
     });
 
